@@ -1,1 +1,9 @@
-# budapest-12-pubs-2026
+# The Official Budapest 2026 12 Pubs
+
+A tiny static site for the lads' 12 pubs route around Dublin. Hosted on GitHub Pages.
+
+- Enter a name / nickname (saved in your browser's localStorage, nothing leaves your phone).
+- Map of the route; tap a pub name to jump to it.
+- Tick pubs in order, with a 20-minute minimum between ticks (`COOLDOWN_MIN` in `app.js`).
+- Scoring: 50 pts base. Pubs 1–4 x1, pubs 5–11 x1.25 → x2.75, Flannery's x5. Max 1,152.
+- Background music: *Jingle Bells* (public domain), synthesised in-browser with Web Audio.

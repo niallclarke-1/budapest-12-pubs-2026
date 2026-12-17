@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Official Budapest 2026 12 Pubs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍺</text></svg>">
+</head>
+<body>
+  <!-- Name gate -->
+  <section id="gate" class="gate" hidden>
+    <div class="gate-inner">
+      <p class="eyebrow">Est. 2026 &middot; Twelve stops &middot; No excuses</p>
+      <h1 class="gate-title">The Official<br>Budapest 2026<br>12 Pubs</h1>
+      <form id="gate-form">
+        <label for="name-input">What do the lads call you?</label>
+        <input id="name-input" type="text" maxlength="24" autocomplete="nickname" placeholder="Name or nickname" required>
+        <button type="submit">Start the route</button>
+      </form>
+    </div>
+  </section>
+
+  <header class="top">
+    <div class="brand">
+      <p class="eyebrow">Est. 2026 &middot; Dublin route</p>
+      <h1>The Official Budapest 2026 12 Pubs</h1>
+    </div>
+    <div class="scoreboard" aria-live="polite">
+      <span class="player" id="player-name"></span>
+      <span class="score" id="score">0</span>
+      <span class="score-label">points &middot; <span id="pint-count">0</span>/12 pints</span>
+    </div>
+  </header>
+
+  <div class="tinsel" aria-hidden="true"></div>
+
+  <main class="layout">
+    <section class="map-wrap" aria-label="Map of the route">
+      <div id="map"></div>
+    </section>
+
+    <section class="route" aria-label="The route checklist">
+      <h2>The Route</h2>
+      <p class="route-sub">Tick each pub in order. <span id="cooldown-note"></span></p>
+      <ol id="route-list" class="route-list"></ol>
+    </section>
+
+    <section class="record" aria-label="Your record">
+      <h2>The Record</h2>
+      <p id="record-empty" class="muted">Nothing yet. First pint's at O'Reilly's, 2:00 PM.</p>
+      <table id="record-table" hidden>
+        <thead><tr><th>#</th><th>Pub</th><th>Time</th><th class="num">Mult.</th><th class="num">Points</th></tr></thead>
+        <tbody></tbody>
+        <tfoot><tr><td colspan="4">Total</td><td class="num" id="record-total">0</td></tr></tfoot>
+      </table>
+      <div class="record-actions">
+        <button id="undo-btn" class="link-btn" hidden>Undo last tick</button>
+        <button id="rename-btn" class="link-btn">Change name</button>
+        <button id="reset-btn" class="link-btn danger">Reset my route</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Saved in this browser only. Drink responsibly. Mind the cobbles.</p>
+  </footer>
+
+  <button id="music-btn" class="music-btn" aria-pressed="false" title="Play/stop Christmas music">
+    <span class="music-icon" aria-hidden="true">&#9835;</span> <span id="music-label">Play music</span>
+  </button>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="music.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
