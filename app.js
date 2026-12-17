@@ -233,11 +233,6 @@
     render();
   });
 
-  $("#music-btn").addEventListener("click", (e) => {
-    const on = window.XmasMusic.toggle();
-    e.currentTarget.setAttribute("aria-pressed", String(on));
-    $("#music-label").textContent = on ? "Stop music" : "Play music";
-  });
 
   $("#gate-form").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -249,7 +244,7 @@
     render();
     map.invalidateSize();
     // first user gesture: a good moment to start the music
-    if (!window.XmasMusic.playing) $("#music-btn").click();
+    if (!window.XmasMusic.playing) window.XmasMusic.play();
   });
 
   // ---------------- Boot ----------------

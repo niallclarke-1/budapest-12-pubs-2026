@@ -193,9 +193,4 @@
   QUESTIONS.forEach((q, i) => list.appendChild(renderQuestion(q, i)));
   renderScore();
 
-  $("#music-btn").addEventListener("click", (e) => {
-    const on = window.XmasMusic.toggle();
-    e.currentTarget.setAttribute("aria-pressed", String(on));
-    $("#music-label").textContent = on ? "Stop music" : "Play music";
-  });
 })();
