@@ -43,7 +43,9 @@
 
   let state = load();
 
-  const totalScore = () => state.visits.reduce((sum, _v, i) => sum + pointsFor(i), 0);
+  const routeScore = () => state.visits.reduce((sum, _v, i) => sum + pointsFor(i), 0);
+  const bonusScore = () => Object.values(state.bonus || {}).reduce((sum, b) => sum + (b.points || 0), 0);
+  const totalScore = () => routeScore() + bonusScore();
   const lastVisit = () => state.visits[state.visits.length - 1];
   function cooldownLeftMs() {
     const lv = lastVisit();
@@ -169,7 +171,7 @@
   function renderRecord() {
     const table = $("#record-table");
     const tbody = table.querySelector("tbody");
-    const has = state.visits.length > 0;
+    const has = state.visits.length > 0 || bonusScore() > 0;
     table.hidden = !has;
     $("#record-empty").hidden = has;
     tbody.innerHTML = "";
@@ -178,7 +180,9 @@
       tr.innerHTML = `<td>${i + 1}</td><td>${PUBS[i].name}</td><td>${fmtTime(v.at)}</td><td class="num">${fmtMult(multiplier(i))}</td><td class="num">${pointsFor(i)}</td>`;
       tbody.appendChild(tr);
     });
-    $("#record-total").textContent = totalScore().toLocaleString();
+    $("#record-total").textContent = routeScore().toLocaleString();
+    $("#record-bonus").textContent = bonusScore().toLocaleString();
+    $("#record-grand").textContent = totalScore().toLocaleString();
   }
 
   // ---------------- Actions ----------------
@@ -222,8 +226,9 @@
   });
 
   $("#reset-btn").addEventListener("click", () => {
-    if (!confirm("Wipe your whole route and score? This can't be undone.")) return;
+    if (!confirm("Wipe your whole route, bonus answers and score? This can't be undone.")) return;
     state.visits = [];
+    state.bonus = {};
     save();
     render();
   });

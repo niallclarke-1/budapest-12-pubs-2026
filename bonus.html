@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bonus Points Round · The Official Budapest 2026 12 Pubs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍺</text></svg>">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <p class="eyebrow">Est. 2026 &middot; Dublin route</p>
+      <h1>The Official Budapest 2026 12 Pubs</h1>
+    </div>
+    <div class="scoreboard" aria-live="polite">
+      <span class="player" id="player-name"></span>
+      <span class="score" id="score">0</span>
+      <span class="score-label">points &middot; <span id="bonus-count">0</span>/5 bonus</span>
+    </div>
+  </header>
+
+  <div class="tinsel" aria-hidden="true"></div>
+  <nav class="tabs" aria-label="Pages">
+    <a href="./">The Route</a>
+    <a href="bonus.html" aria-current="page">Bonus Points Round</a>
+  </nav>
+
+  <main class="bonus">
+    <div class="bonus-intro">
+      <h2>Bonus Points Round</h2>
+      <p>Five photos, one shot each. 10 points per right answer, except the moths, which pay up to 50. Answers lock in, so no take-backs.</p>
+    </div>
+    <ol id="bonus-list" class="bonus-list"></ol>
+  </main>
+
+  <footer class="foot">
+    <p>Saved in this browser only. Bonus points are added to your main score.</p>
+  </footer>
+
+  <button id="music-btn" class="music-btn" aria-pressed="false" title="Play/stop Christmas music">
+    <span class="music-icon" aria-hidden="true">&#9835;</span> <span id="music-label">Play music</span>
+  </button>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="music.js"></script>
+  <script src="bonus.js"></script>
+</body>
+</html>

@@ -38,6 +38,10 @@
   </header>
 
   <div class="tinsel" aria-hidden="true"></div>
+  <nav class="tabs" aria-label="Pages">
+    <a href="./" aria-current="page">The Route</a>
+    <a href="bonus.html">Bonus Points Round</a>
+  </nav>
 
   <main class="layout">
     <section class="map-wrap" aria-label="Map of the route">
@@ -56,7 +60,11 @@
       <table id="record-table" hidden>
         <thead><tr><th>#</th><th>Pub</th><th>Time</th><th class="num">Mult.</th><th class="num">Points</th></tr></thead>
         <tbody></tbody>
-        <tfoot><tr><td colspan="4">Total</td><td class="num" id="record-total">0</td></tr></tfoot>
+        <tfoot>
+          <tr><td colspan="4">Route total</td><td class="num" id="record-total">0</td></tr>
+          <tr class="bonus-row"><td colspan="4"><a href="bonus.html">Bonus round</a></td><td class="num" id="record-bonus">0</td></tr>
+          <tr class="grand-row"><td colspan="4">Grand total</td><td class="num" id="record-grand">0</td></tr>
+        </tfoot>
       </table>
       <div class="record-actions">
         <button id="undo-btn" class="link-btn" hidden>Undo last tick</button>
