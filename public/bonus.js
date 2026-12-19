@@ -1,15 +1,6 @@
 (function () {
   "use strict";
 
-  const POINTS = 10;
-  const MOTH_CAP = 50;
-
-  // Keep in sync with app.js (route scoring)
-  function routePoints(i) {
-    const m = i < 4 ? 1 : i === 11 ? 5 : 1 + (i - 3) * 0.25;
-    return Math.round(50 * m);
-  }
-
   // type: "text" (typed answer), "choice" (pick one), "number" (moth counter)
   const QUESTIONS = [
     {
@@ -18,7 +9,6 @@
       alt: "A blue patterned bus seat in a kitchen with a chequered floor",
       title: "Who would be so \u201ccreative\u201d to spend all their money on this?",
       type: "text",
-      accept: ["roaster", "master gamer", "mastergamer1166", "ronan", "toaster", "pussy ronan"],
     },
     {
       id: "culley",
@@ -31,7 +21,6 @@
         "Culley had a nice night and ended up picking up some Spanish chicks",
         "Culley got slapped around the gaf by a bunch of Spanish lads",
       ],
-      correct: 2,
     },
     {
       id: "piotr",
@@ -48,7 +37,6 @@
       title: "Is this image real?",
       type: "choice",
       options: ["Yes", "No"],
-      correct: 0,
     },
     {
       id: "clowns",
@@ -61,7 +49,6 @@
         "Culley trying to ignore it",
         "Camo holding everyone hostage with his shite talk",
       ],
-      correct: 2,
     },
   ];
 
@@ -72,27 +59,7 @@
   const refresh = () => { state = Pub.load(); };
   const save = () => Pub.save(state);
 
-  const bonusScore = () => Object.values(state.bonus).reduce((s, b) => s + (b.points || 0), 0);
-  const totalScore = () => state.visits.reduce((s, _v, i) => s + routePoints(i), 0) + bonusScore();
-
-  const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
-
-  function grade(q, raw) {
-    if (q.type === "text") {
-      const a = norm(raw);
-      const ok = a.length > 0 && q.accept.some((x) => a === norm(x) || a.includes(norm(x)));
-      return { correct: ok, points: ok ? POINTS : 0 };
-    }
-    if (q.type === "choice") {
-      const ok = Number(raw) === q.correct;
-      return { correct: ok, points: ok ? POINTS : 0 };
-    }
-    if (q.type === "number") {
-      const n = Math.floor(Number(raw));
-      const ok = n > 0;
-      return { correct: ok, points: ok ? Math.min(n, MOTH_CAP) : 0 };
-    }
-  }
+  const totalScore = () => PubScoring.totals(state).total;
 
   function answerLabel(q, raw) {
     if (q.type === "choice") return q.options[Number(raw)];
@@ -137,7 +104,7 @@
     const pts = r.points ? `+${r.points} pts` : "0 pts";
     const verdict = r.correct ? "Correct" : "Wrong";
     let reveal = "";
-    if (!r.correct && q.type === "choice") reveal = `<p class="bonus-reveal">Answer: ${esc(q.options[q.correct])}</p>`;
+    if (!r.correct && q.type === "choice") reveal = `<p class="bonus-reveal">Answer: ${esc(q.options[PubScoring.BONUS[q.id].correct])}</p>`;
     return `<div class="bonus-result ${r.correct ? "ok" : "bad"}">
         <p class="bonus-verdict">${verdict} <span>${pts}</span></p>
         <p class="bonus-given">You said: ${esc(answerLabel(q, r.answer))}</p>
@@ -187,7 +154,8 @@
     // re-check: another tab or an older copy of the page may have answered it meanwhile
     refresh();
     if (state.bonus[q.id]) { redraw(q, i); renderScore(); return toast("Already answered. One shot only."); }
-    const r = grade(q, raw);
+    const r = PubScoring.gradeBonus(q.id, raw);
+    if (!r) return toast("That answer doesn't work. Try again.");
     state.bonus[q.id] = { answer: raw, correct: r.correct, points: r.points, at: Date.now() };
     save();
     redraw(q, i);

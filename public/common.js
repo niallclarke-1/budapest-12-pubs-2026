@@ -6,6 +6,9 @@
  *                         back/forward cache (or another open tab) can hold an
  *                         old copy, and saving that copy would wipe newer progress.
  * Pub.onReturn(fn)      - run fn whenever the user comes back to this page.
+ * Pub.sync()            - send this phone's progress to the leaderboard. Runs
+ *                         after every save and whenever the page is opened or
+ *                         returned to, so a failed send (bad signal) repairs itself.
  * Pub.confirm / prompt  - in-page dialogs. Native confirm()/prompt() get silently
  *                         blocked by some phone browsers and in-app browsers
  *                         (especially after the page was in the background), which
@@ -21,14 +24,47 @@
     try { s = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) { /* ignore */ }
     if (!s || !Array.isArray(s.visits)) s = { name: "", visits: [] };
     if (!s.bonus || typeof s.bonus !== "object") s.bonus = {};
+    if (!s.id) {
+      // one random id per phone, so two lads with the same name don't collide
+      s.id = newId();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+    }
     return s;
+  }
+
+  function newId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    const b = new Uint8Array(16);
+    crypto.getRandomValues(b);
+    return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
   }
 
   function save(state) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    sync();
+  }
+
+  // ---------------- Leaderboard sync ----------------
+  let syncTimer = null;
+  function sync() {
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(sendNow, 600); // collapse bursts of saves into one request
+  }
+  function sendNow() {
+    const s = load();
+    if (!s.name) return;
+    const bonus = {};
+    Object.keys(s.bonus).forEach((k) => { bonus[k] = { answer: s.bonus[k].answer }; });
+    fetch("/api/score", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: s.id, name: s.name, visits: s.visits.map((v) => v.at), bonus }),
+      keepalive: true,
+    }).catch(() => { /* offline: the next save or return sends everything again */ });
   }
 
   function onReturn(fn) {
+    fn = ((f) => () => { f(); sync(); })(fn);
     window.addEventListener("pageshow", (e) => { if (e.persisted) fn(); });
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") fn(); });
     window.addEventListener("focus", fn);
@@ -85,10 +121,14 @@
     });
   }
 
+  window.addEventListener("online", sync);
+  document.addEventListener("DOMContentLoaded", sync); // every page open re-sends, repairing missed syncs
+
   window.Pub = {
     load,
     save,
     onReturn,
+    sync,
     confirm: (message, okLabel) => dialog({ message, okLabel }),
     prompt: (message, value) => dialog({ message, input: true, value, okLabel: "Save" }),
   };

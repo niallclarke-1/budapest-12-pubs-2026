@@ -2,8 +2,7 @@
   "use strict";
 
   // ---------------- Config ----------------
-  const BASE_POINTS = 50;
-  const COOLDOWN_MIN = 20;          // minutes required between ticks
+  const { COOLDOWN_MIN, multiplier } = PubScoring;   // rules live in scoring.js
   const UNDO_WINDOW_MIN = 2;        // how long you can undo a mis-tap
 
   const PUBS = [
@@ -21,13 +20,7 @@
     { name: "Flannery's",          addr: "6 Camden Street Lower",       lat: 53.33480, lng: -6.26520, note: "Finish" },
   ];
 
-  // Pubs 1–4: x1. Pubs 5–11: +0.25 each (x1.25 … x2.75). Pub 12: x5.
-  function multiplier(i) {
-    if (i < 4) return 1;
-    if (i === 11) return 5;
-    return 1 + (i - 3) * 0.25;
-  }
-  const pointsFor = (i) => Math.round(BASE_POINTS * multiplier(i));
+  const pointsFor = PubScoring.pubPoints;
   const fmtMult = (m) => "x" + (Number.isInteger(m) ? m : m.toFixed(2).replace(/0$/, ""));
 
   // ---------------- State ----------------
@@ -36,9 +29,9 @@
   const refresh = () => { state = Pub.load(); };
   const save = () => Pub.save(state);
 
-  const routeScore = () => state.visits.reduce((sum, _v, i) => sum + pointsFor(i), 0);
-  const bonusScore = () => Object.values(state.bonus || {}).reduce((sum, b) => sum + (b.points || 0), 0);
-  const totalScore = () => routeScore() + bonusScore();
+  const routeScore = () => PubScoring.totals(state).route;
+  const bonusScore = () => PubScoring.totals(state).bonus;
+  const totalScore = () => PubScoring.totals(state).total;
   const lastVisit = () => state.visits[state.visits.length - 1];
   function cooldownLeftMs() {
     const lv = lastVisit();

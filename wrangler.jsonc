@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Must match the Worker's name in the Cloudflare dashboard.
+  "name": "budapest-12-pubs-2026",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pubs-leaderboard",
+      // Paste the Database ID from the Cloudflare dashboard (Storage & Databases → D1).
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+    }
+  ]
+}

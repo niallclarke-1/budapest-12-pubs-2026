@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bonus Points Round · The Official Budapest 2026 12 Pubs</title>
+  <title>Leaderboard · The Official Budapest 2026 12 Pubs</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍺</text></svg>">
 </head>
 <body>
@@ -19,36 +19,49 @@
     <div class="scoreboard" aria-live="polite">
       <span class="player" id="player-name"></span>
       <span class="score" id="score">0</span>
-      <span class="score-label">points &middot; <span id="bonus-count">0</span>/5 bonus</span>
+      <span class="score-label">points &middot; <span id="my-rank">unranked</span></span>
     </div>
   </header>
 
   <div class="tinsel" aria-hidden="true"></div>
   <nav class="tabs" aria-label="Pages">
     <a href="./">The Route</a>
-    <a href="bonus.html" aria-current="page">Bonus Points Round</a>
+    <a href="bonus.html">Bonus Points Round</a>
+    <a href="leaderboard.html" aria-current="page">Leaderboard</a>
   </nav>
 
-  <main class="bonus">
-    <div class="bonus-intro">
-      <h2>Bonus Points Round</h2>
-      <p>Five photos, one shot each. 10 points per right answer, except the moths, which pay up to 50. Answers lock in, so no take-backs.</p>
+  <main class="board">
+    <div class="board-head">
+      <h2>Leaderboard</h2>
+      <p class="board-status" id="board-status">Loading&hellip;</p>
     </div>
-    <ol id="bonus-list" class="bonus-list"></ol>
+    <table class="board-table" id="board-table" hidden>
+      <thead>
+        <tr>
+          <th class="rank-col">#</th>
+          <th>Name</th>
+          <th>Pints</th>
+          <th class="num hide-sm">Route</th>
+          <th class="num hide-sm">Bonus</th>
+          <th class="num">Total</th>
+        </tr>
+      </thead>
+      <tbody id="board-body"></tbody>
+    </table>
+    <p class="muted board-note">Scores are worked out on the server from ticks and bonus answers. Updates every 20 seconds.</p>
   </main>
 
   <footer class="foot">
-    <p>Saved in this browser only. Bonus points are added to your main score.</p>
+    <p>Drink responsibly. Mind the cobbles.</p>
   </footer>
 
   <button id="music-btn" class="music-btn" aria-pressed="false" title="Play/stop music: B.O.R (Birth.Of.Rat) - Cube by JOK">
     <span class="music-icon" aria-hidden="true">&#9835;</span> <span id="music-label">Play music</span>
   </button>
 
-  <div id="toast" class="toast" role="status" hidden></div>
-
-  <script src="common.js?v=3"></script>
-  <script src="music.js?v=3"></script>
-  <script src="bonus.js?v=3"></script>
+  <script src="scoring.js?v=4"></script>
+  <script src="common.js?v=4"></script>
+  <script src="music.js?v=4"></script>
+  <script src="leaderboard.js?v=4"></script>
 </body>
 </html>

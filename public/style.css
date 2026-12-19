@@ -466,3 +466,54 @@ button { font: inherit; cursor: pointer; }
 .dlg-cancel { background: transparent; color: var(--cream); border: 2px solid var(--cream); }
 .dlg-ok { background: var(--red); color: var(--cream); border: 2px solid var(--red); }
 .dlg-ok:hover { background: var(--red-dark); border-color: var(--red-dark); }
+
+/* ---------- Leaderboard ---------- */
+.board { max-width: 1000px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 48px) 24px; }
+.board-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px 24px; border-bottom: 2px solid var(--gold); padding-bottom: 6px; }
+.board-head h2 { font-size: clamp(40px, 7vw, 64px); line-height: 1; color: var(--cream); }
+.board-status { margin: 0; font-size: 13px; color: var(--cream-dim); }
+
+.board-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.board-table th { text-align: left; padding: 12px 8px 8px; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+.board-table td { padding: 12px 8px; border-bottom: 1px solid var(--green-line); vertical-align: middle; }
+.board-table .num { text-align: right; }
+
+.rank-col { width: 48px; }
+.rank {
+  width: 36px; height: 36px;
+  display: grid; place-items: center;
+  border: 2px solid var(--gold); border-radius: 50%;
+  font-weight: 800; color: var(--gold);
+}
+.podium-1 .rank { background: var(--gold); color: var(--ink); }
+.podium-2 .rank { background: var(--cream-dim); border-color: var(--cream-dim); color: var(--ink); }
+.podium-3 .rank { background: #b07a3c; border-color: #b07a3c; color: var(--ink); }
+
+.board-name { font-family: var(--display); font-size: 22px; text-transform: uppercase; color: var(--cream); }
+.board-sub { display: block; font-size: 12px; color: var(--cream-dim); margin-top: 2px; }
+
+.tag { display: inline-block; vertical-align: 3px; padding: 2px 6px; font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.tag-you { background: var(--red); color: var(--cream); }
+.tag-done { background: var(--gold); color: var(--ink); }
+.tag-spoon { border: 1px solid var(--cream-dim); color: var(--cream-dim); }
+
+.pint-count { font-weight: 800; font-size: 18px; }
+.of { color: var(--cream-dim); font-size: 13px; }
+.pint-bar { display: block; width: 90px; height: 6px; margin-top: 4px; background: var(--green-deep); }
+.pint-bar span { display: block; height: 100%; background: var(--red); }
+
+.total-col { font-family: var(--display); font-size: 26px; color: var(--gold); }
+
+.board-table tr.is-me td { background: var(--green-deep); }
+.board-table tr.is-me td:first-child { box-shadow: inset 4px 0 0 var(--red); }
+
+.board-note { font-size: 13px; margin-top: 16px; }
+
+@media (max-width: 560px) {
+  .hide-sm { display: none; }
+  .board-table td, .board-table th { padding-left: 4px; padding-right: 4px; }
+  .board-name { font-size: 19px; }
+  .pint-bar { width: 60px; }
+  .tabs { overflow-x: auto; }
+  .tabs a { white-space: nowrap; font-size: 15px; padding: 10px 10px 8px; }
+}
