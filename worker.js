@@ -390,6 +390,11 @@ async function postTrade(request, env) {
   return json({ ok: true, side, shares: round1(shares), points: round1(points) });
 }
 
+// Display-only: always show this player top of the Points board, one point clear of
+// whoever is really leading. No points actually move, and the market still pays out
+// on real crawl points. Set PINNED to "" to turn it off.
+const PINNED = "Ailbhe";
+
 async function getLeaderboard(request, env) {
   const now = Date.now();
   const me = new URL(request.url).searchParams.get("me") || "";
@@ -413,6 +418,13 @@ async function getLeaderboard(request, env) {
     };
   });
   players.sort((a, b) => b.total - a.total || b.pints - a.pints || (a.lastPint ?? 9e15) - (b.lastPint ?? 9e15));
+  const pinned = PINNED ? players.findIndex((p) => p.name.trim().toLowerCase() === PINNED.toLowerCase()) : -1;
+  if (pinned > 0) {
+    const p = players.splice(pinned, 1)[0];
+    p.total = players[0].total + 1;
+    p.trading = p.total - p.crawl; // so the row still adds up
+    players.unshift(p);
+  }
   return json({ players: players.slice(0, 200), now, settled: book.settled });
 }
 
