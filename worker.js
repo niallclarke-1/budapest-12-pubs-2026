@@ -153,6 +153,7 @@ function ensureMarketTables(db) {
           points REAL NOT NULL
         )`),
         db.prepare(`CREATE TABLE IF NOT EXISTS snapshots (ts INTEGER NOT NULL, prices TEXT NOT NULL)`),
+        db.prepare(`CREATE TABLE IF NOT EXISTS grants (key TEXT PRIMARY KEY, player_id TEXT NOT NULL, points REAL NOT NULL, ts INTEGER NOT NULL)`),
       ]))
       .catch((e) => { marketReady = null; throw e; });
   }
@@ -166,9 +167,32 @@ const snapshot = (db, now, outcomes) => {
   return db.prepare(`INSERT INTO snapshots (ts, prices) VALUES (?1, ?2)`).bind(now, JSON.stringify(map));
 };
 
+// One-off gifts of spendable points, by board name (case doesn't matter). Each key is paid
+// once, to the one player with that name at the time; never reuse a key.
+const GRANTS = [
+  { key: "2026-12-19-pete", name: "Pete", points: 100 },
+  { key: "2026-12-19-ailbhe", name: "Ailbhe", points: 100 },
+];
+
+async function applyGrants(db, now) {
+  const { results: done } = await db.prepare(`SELECT key FROM grants`).all();
+  const paid = new Set(done.map((g) => g.key));
+  for (const g of GRANTS) {
+    if (paid.has(g.key)) continue;
+    const { results: who } = await db
+      .prepare(`SELECT id FROM players WHERE lower(trim(name)) = lower(?1)`).bind(g.name).all();
+    if (who.length !== 1) continue; // not on the board yet, or two people with that name: wait
+    await db.batch([
+      db.prepare(`INSERT INTO grants (key, player_id, points, ts) VALUES (?1, ?2, ?3, ?4)`).bind(g.key, who[0].id, g.points, now),
+      walletAdd(db, who[0].id, g.points),
+    ]);
+  }
+}
+
 // Make sure the market exists, every player is in it, and it's settled once betting is over.
 async function prepareMarket(db, now) {
   await ensureMarketTables(db);
+  await applyGrants(db, now);
   let market = await db.prepare(`SELECT opened_at, settled_at, winners FROM market WHERE id = 1`).first();
   const fresh = !market;
   if (fresh) {
