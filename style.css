@@ -438,3 +438,31 @@ button { font: inherit; cursor: pointer; }
   .bonus-q:nth-child(even) .bonus-photo { order: 0; box-shadow: 8px 8px 0 var(--red); }
   .tabs a { font-size: 16px; padding: 10px 12px 8px; }
 }
+
+/* ---------- In-page dialog (replaces confirm/prompt) ---------- */
+.dlg-backdrop {
+  position: fixed; inset: 0;
+  z-index: 3000;
+  display: grid; place-items: center;
+  padding: 20px;
+  background: rgba(10, 42, 30, 0.82);
+}
+.dlg {
+  width: 100%; max-width: 380px;
+  padding: 22px 20px 18px;
+  background: var(--green);
+  border: 3px solid var(--gold);
+  box-shadow: 8px 8px 0 var(--red);
+}
+.dlg-msg { margin: 0 0 16px; font-family: var(--display); font-size: 24px; line-height: 1.1; text-transform: uppercase; color: var(--cream); }
+.dlg-input {
+  width: 100%; margin-bottom: 16px; padding: 12px;
+  font: inherit; font-size: 18px;
+  background: var(--cream); color: var(--ink);
+  border: 2px solid var(--gold);
+}
+.dlg-actions { display: flex; gap: 10px; justify-content: flex-end; }
+.dlg-actions button { padding: 12px 18px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; font-size: 14px; }
+.dlg-cancel { background: transparent; color: var(--cream); border: 2px solid var(--cream); }
+.dlg-ok { background: var(--red); color: var(--cream); border: 2px solid var(--red); }
+.dlg-ok:hover { background: var(--red-dark); border-color: var(--red-dark); }

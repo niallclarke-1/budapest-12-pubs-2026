@@ -5,7 +5,6 @@
   const BASE_POINTS = 50;
   const COOLDOWN_MIN = 20;          // minutes required between ticks
   const UNDO_WINDOW_MIN = 2;        // how long you can undo a mis-tap
-  const STORAGE_KEY = "budapest-2026-12-pubs";
 
   const PUBS = [
     { name: "O'Reilly's",          addr: "Tara Street",                 lat: 53.34655, lng: -6.25450, note: "2:00 PM start" },
@@ -32,16 +31,10 @@
   const fmtMult = (m) => "x" + (Number.isInteger(m) ? m : m.toFixed(2).replace(/0$/, ""));
 
   // ---------------- State ----------------
-  function load() {
-    try {
-      const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (s && Array.isArray(s.visits)) return s;
-    } catch (e) { /* ignore */ }
-    return { name: "", visits: [] };
-  }
-  function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-
-  let state = load();
+  // Always work on a fresh copy from storage (see common.js for why).
+  let state = Pub.load();
+  const refresh = () => { state = Pub.load(); };
+  const save = () => Pub.save(state);
 
   const routeScore = () => state.visits.reduce((sum, _v, i) => sum + pointsFor(i), 0);
   const bonusScore = () => Object.values(state.bonus || {}).reduce((sum, b) => sum + (b.points || 0), 0);
@@ -121,6 +114,7 @@
   }
 
   function render() {
+    refresh();
     const done = state.visits.length;
     const cd = cooldownLeftMs();
 
@@ -186,16 +180,25 @@
   }
 
   // ---------------- Actions ----------------
-  function tick(i) {
-    if (i !== state.visits.length) return;
+  let ticking = false;
+  async function tick(i) {
+    if (ticking) return;
+    refresh();
+    if (i !== state.visits.length) { render(); return; }
     const cd = cooldownLeftMs();
     if (cd > 0) {
       toast(`Steady on. Finish that pint first. ${fmtClock(cd)} to go.`);
       return;
     }
     const pub = PUBS[i];
-    if (!confirm(`Pint done at ${pub.name}? (+${pointsFor(i)} pts)`)) return;
+    ticking = true;
+    const ok = await Pub.confirm(`Pint done at ${pub.name}? (+${pointsFor(i)} pts)`, "Pint done");
+    ticking = false;
+    if (!ok) return;
 
+    // re-check: another tab or an older copy of the page may have changed things meanwhile
+    refresh();
+    if (i !== state.visits.length || cooldownLeftMs() > 0) { render(); return; }
     state.visits.push({ at: Date.now() });
     save();
     scoreEl.classList.remove("bump");
@@ -211,22 +214,28 @@
     render();
   }
 
-  $("#undo-btn").addEventListener("click", () => {
+  $("#undo-btn").addEventListener("click", async () => {
+    refresh();
     const lv = lastVisit();
-    if (!lv || Date.now() - lv.at >= UNDO_WINDOW_MIN * 60000) return;
-    if (!confirm(`Undo ${PUBS[state.visits.length - 1].name}?`)) return;
+    if (!lv || Date.now() - lv.at >= UNDO_WINDOW_MIN * 60000) return render();
+    const n = state.visits.length;
+    if (!(await Pub.confirm(`Undo ${PUBS[n - 1].name}?`, "Undo"))) return;
+    refresh();
+    if (state.visits.length !== n) return render();
     state.visits.pop();
     save();
     render();
   });
 
-  $("#rename-btn").addEventListener("click", () => {
-    const n = prompt("New name / nickname:", state.name);
-    if (n && n.trim()) { state.name = n.trim().slice(0, 24); save(); render(); }
+  $("#rename-btn").addEventListener("click", async () => {
+    refresh();
+    const n = await Pub.prompt("New name / nickname:", state.name);
+    if (n && n.trim()) { refresh(); state.name = n.trim().slice(0, 24); save(); render(); }
   });
 
-  $("#reset-btn").addEventListener("click", () => {
-    if (!confirm("Wipe your whole route, bonus answers and score? This can't be undone.")) return;
+  $("#reset-btn").addEventListener("click", async () => {
+    if (!(await Pub.confirm("Wipe your whole route, bonus answers and score? This can't be undone.", "Wipe it"))) return;
+    refresh();
     state.visits = [];
     state.bonus = {};
     save();
@@ -238,6 +247,7 @@
     e.preventDefault();
     const n = $("#name-input").value.trim();
     if (!n) return;
+    refresh();
     state.name = n.slice(0, 24);
     save();
     gate.hidden = true;
@@ -252,4 +262,9 @@
   if (!state.name) gate.hidden = false;
   render();
   setInterval(render, 1000); // keeps cooldown timer + undo button fresh
+  Pub.onReturn(() => {
+    render();
+    gate.hidden = !!state.name;
+    map.invalidateSize();
+  });
 })();

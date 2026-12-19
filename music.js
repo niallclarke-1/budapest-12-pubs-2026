@@ -35,6 +35,9 @@
   audio.addEventListener("play", sync);
   audio.addEventListener("pause", sync);
   window.addEventListener("pagehide", remember);
+  // the phone may pause audio while the page is in the background: keep the button honest
+  window.addEventListener("pageshow", sync);
+  document.addEventListener("visibilitychange", sync);
 
   document.addEventListener("DOMContentLoaded", () => {
     const b = btn();

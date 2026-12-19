@@ -1,7 +1,6 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "budapest-2026-12-pubs";
   const POINTS = 10;
   const MOTH_CAP = 50;
 
@@ -67,17 +66,11 @@
   ];
 
   // ---------------- State ----------------
-  function load() {
-    try {
-      const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (s && Array.isArray(s.visits)) return s;
-    } catch (e) { /* ignore */ }
-    return { name: "", visits: [] };
-  }
-  const state = load();
+  // Always work on a fresh copy from storage (see common.js for why).
+  let state = Pub.load();
   if (!state.name) { location.replace("./"); return; }
-  state.bonus = state.bonus || {};
-  const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  const refresh = () => { state = Pub.load(); };
+  const save = () => Pub.save(state);
 
   const bonusScore = () => Object.values(state.bonus).reduce((s, b) => s + (b.points || 0), 0);
   const totalScore = () => state.visits.reduce((s, _v, i) => s + routePoints(i), 0) + bonusScore();
@@ -157,6 +150,7 @@
     li.className = "bonus-q";
     li.id = "q-" + q.id;
     const r = state.bonus[q.id];
+    li.dataset.answered = r ? "1" : "";
     li.innerHTML = `
       <figure class="bonus-photo"><img src="${q.img}" alt="${esc(q.alt)}" loading="lazy"></figure>
       <div class="bonus-body">
@@ -165,11 +159,16 @@
         ${r ? resultFor(q, r) : `<form class="bonus-form">${inputFor(q)}<button type="submit" class="lock-btn">Lock it in</button></form>`}
       </div>`;
     const form = li.querySelector("form");
-    if (form) form.addEventListener("submit", (e) => { e.preventDefault(); submit(q, li, i); });
+    if (form) form.addEventListener("submit", (e) => { e.preventDefault(); submit(q, i); });
     return li;
   }
 
-  function submit(q, li, i) {
+  const busy = new Set();
+  async function submit(q, i) {
+    if (busy.has(q.id)) return;
+    const li = document.getElementById("q-" + q.id);
+    refresh();
+    if (state.bonus[q.id]) { redraw(q, i); renderScore(); return toast("Already answered. One shot only."); }
     let raw;
     if (q.type === "choice") {
       const sel = li.querySelector(`input[name="in-${q.id}"]:checked`);
@@ -180,17 +179,42 @@
       if (raw === "") return toast("You have to actually answer.");
       if (q.type === "number" && !/^-?\d+$/.test(raw)) return toast("Whole numbers only.");
     }
-    if (!confirm("One shot only. Lock it in?")) return;
+    busy.add(q.id);
+    const ok = await Pub.confirm("One shot only. Lock it in?", "Lock it in");
+    busy.delete(q.id);
+    if (!ok) return;
+
+    // re-check: another tab or an older copy of the page may have answered it meanwhile
+    refresh();
+    if (state.bonus[q.id]) { redraw(q, i); renderScore(); return toast("Already answered. One shot only."); }
     const r = grade(q, raw);
     state.bonus[q.id] = { answer: raw, correct: r.correct, points: r.points, at: Date.now() };
     save();
-    li.replaceWith(renderQuestion(q, i));
+    redraw(q, i);
     renderScore();
     toast(r.correct ? `Correct! +${r.points} pts` : "Wrong. No points for you.");
+  }
+
+  function redraw(q, i) {
+    const old = document.getElementById("q-" + q.id);
+    if (old) old.replaceWith(renderQuestion(q, i));
   }
 
   const list = $("#bonus-list");
   QUESTIONS.forEach((q, i) => list.appendChild(renderQuestion(q, i)));
   renderScore();
+
+  // Coming back to the page: pick up changes made elsewhere, but leave
+  // half-typed answers alone unless that question's state actually changed.
+  Pub.onReturn(() => {
+    refresh();
+    if (!state.name) { location.replace("./"); return; }
+    QUESTIONS.forEach((q, i) => {
+      const li = document.getElementById("q-" + q.id);
+      const answered = state.bonus[q.id] ? "1" : "";
+      if (!li || li.dataset.answered !== answered) redraw(q, i);
+    });
+    renderScore();
+  });
 
 })();
