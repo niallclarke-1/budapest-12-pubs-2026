@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Market · The Official Budapest 2026 12 Pubs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍺</text></svg>">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <p class="eyebrow">Est. 2026 &middot; Dublin route</p>
+      <h1>The Official Budapest 2026 12 Pubs</h1>
+    </div>
+    <div class="scoreboard" aria-live="polite">
+      <span class="player" id="player-name"></span>
+      <span class="score" id="score">0</span>
+      <span class="score-label">points to spend</span>
+    </div>
+  </header>
+
+  <div class="tinsel" aria-hidden="true"></div>
+  <nav class="tabs" aria-label="Pages">
+    <a href="./">The Route</a>
+    <a href="bonus.html">Bonus Points Round</a>
+    <a href="market.html" aria-current="page">Market</a>
+    <a href="leaderboard.html">Leaderboard</a>
+  </nav>
+
+  <main class="board market">
+    <div class="board-head">
+      <h2>Who wins?</h2>
+      <p class="board-status" id="mkt-status">Loading&hellip;</p>
+    </div>
+
+    <section class="gate-banner" id="gate-banner" aria-live="polite">
+      <p class="gate-state" id="gate-state"></p>
+      <p class="gate-when" id="gate-when"></p>
+    </section>
+
+    <section class="wallet" id="wallet" hidden>
+      <div><span class="wallet-num" id="w-spend">0</span><span class="wallet-label">to spend</span></div>
+      <div><span class="wallet-num" id="w-value">0</span><span class="wallet-label">your shares are worth</span></div>
+      <div><span class="wallet-num" id="w-pl">0</span><span class="wallet-label">trading so far</span></div>
+    </section>
+    <p class="muted" id="not-joined" hidden>Put your name in on <a href="./">The Route</a> to start trading.</p>
+
+    <ol class="outcomes" id="outcomes"></ol>
+
+    <section class="how">
+      <h3>How it works</h3>
+      <ul>
+        <li>Buy shares in whoever you think will finish with the most <strong>crawl points</strong> (pubs + bonus). Each share pays <strong>1 point</strong> if they win.</li>
+        <li>The price is the market's guess at their chance. Buying pushes a player's price up, selling pushes it down, so popular picks get dear.</li>
+        <li>Sell any time the gate is open to cash in or cut your losses.</li>
+        <li>You spend your real points, so trading moves you up or down the Points leaderboard. You can only spend what you have.</li>
+        <li>Late joiners start at longer odds, and the later they join, the longer.</li>
+        <li><strong>Gate (Dublin time):</strong> open until 17:00, shut 17:00–18:00. From 18:00 it's open for 40 minutes of every hour and shut from :40 to the hour. It shuts for good at midnight and pays out on crawl points at that moment. A tie splits the payout.</li>
+      </ul>
+    </section>
+
+    <section class="feed">
+      <h3>Latest trades</h3>
+      <ol id="trades" class="trades"></ol>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Drink responsibly. Bet like a lad, lose like a gentleman.</p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <button id="music-btn" class="music-btn" aria-pressed="false" title="Play/stop music: B.O.R (Birth.Of.Rat) - Cube by JOK">
+    <span class="music-icon" aria-hidden="true">&#9835;</span> <span id="music-label">Play music</span>
+  </button>
+
+  <script src="scoring.js?v=5"></script>
+  <script src="market.js?v=5"></script>
+  <script src="common.js?v=5"></script>
+  <script src="music.js?v=5"></script>
+  <script src="trade.js?v=5"></script>
+</body>
+</html>

@@ -14,5 +14,10 @@
       // Paste the Database ID from the Cloudflare dashboard (Storage & Databases → D1).
       "database_id": "919d850f-e9fd-4b85-a210-a91135216e84"
     }
-  ]
+  ],
+  // The prediction market: one instance handles every trade in turn (see worker.js).
+  "durable_objects": {
+    "bindings": [{ "name": "MARKET", "class_name": "Market" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Market"] }]
 }

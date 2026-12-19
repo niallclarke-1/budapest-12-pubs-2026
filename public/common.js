@@ -74,7 +74,7 @@
   // ---------------- In-page dialog ----------------
   let open = null;
 
-  function dialog({ message, okLabel = "OK", cancelLabel = "Cancel", input = false, value = "" }) {
+  function dialog({ message, detail = "", okLabel = "OK", cancelLabel = "Cancel", input = false, value = "", numeric = false }) {
     if (open) open.close(null); // only one at a time
     return new Promise((resolve) => {
       const backdrop = document.createElement("div");
@@ -82,13 +82,15 @@
       backdrop.innerHTML = `
         <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-msg">
           <p id="dlg-msg" class="dlg-msg"></p>
-          ${input ? '<input class="dlg-input" type="text" maxlength="24" autocomplete="off">' : ""}
+          ${detail ? '<p class="dlg-detail"></p>' : ""}
+          ${input ? `<input class="dlg-input" type="text" maxlength="24" autocomplete="off"${numeric ? ' inputmode="decimal"' : ""}>` : ""}
           <div class="dlg-actions">
             <button type="button" class="dlg-cancel"></button>
             <button type="button" class="dlg-ok"></button>
           </div>
         </div>`;
       backdrop.querySelector(".dlg-msg").textContent = message;
+      if (detail) backdrop.querySelector(".dlg-detail").textContent = detail;
       backdrop.querySelector(".dlg-ok").textContent = okLabel;
       backdrop.querySelector(".dlg-cancel").textContent = cancelLabel;
       const field = backdrop.querySelector(".dlg-input");
@@ -129,7 +131,8 @@
     save,
     onReturn,
     sync,
-    confirm: (message, okLabel) => dialog({ message, okLabel }),
+    confirm: (message, okLabel, detail) => dialog({ message, okLabel, detail }),
     prompt: (message, value) => dialog({ message, input: true, value, okLabel: "Save" }),
+    ask: (opts) => dialog({ okLabel: "Save", ...opts, input: true }), // { message, detail, value, okLabel, numeric }
   };
 })();

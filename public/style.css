@@ -517,3 +517,87 @@ button { font: inherit; cursor: pointer; }
   .tabs { overflow-x: auto; }
   .tabs a { white-space: nowrap; font-size: 15px; padding: 10px 10px 8px; }
 }
+
+/* ---------- Leaderboard switch ---------- */
+.board-switch { display: flex; gap: 0; margin-top: 16px; }
+.board-switch button {
+  padding: 10px 22px 8px;
+  background: transparent; color: var(--cream-dim);
+  border: 2px solid var(--gold);
+  font-family: var(--display); font-size: 20px; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.board-switch button + button { border-left: 0; }
+.board-switch button[aria-selected="true"] { background: var(--gold); color: var(--ink); }
+.trade-col { font-weight: 800; }
+.up { color: #7fdc9c; }
+.down { color: #ff9aa8; }
+
+/* ---------- Market ---------- */
+.gate-banner {
+  margin-top: 18px;
+  padding: 14px 18px;
+  border: 3px solid var(--gold);
+  box-shadow: 6px 6px 0 var(--red);
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px;
+}
+.gate-banner.is-open { background: var(--red); border-color: var(--gold); }
+.gate-banner.is-shut, .gate-banner.is-final { background: var(--green-deep); }
+.gate-state { margin: 0; font-family: var(--display); font-size: 32px; text-transform: uppercase; color: var(--cream); }
+.gate-banner.is-shut .gate-state { color: var(--gold); }
+.gate-when { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.wallet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+.wallet > div { border-top: 2px solid var(--gold); padding-top: 6px; }
+.wallet-num { display: block; font-family: var(--display); font-size: 32px; color: var(--gold); font-variant-numeric: tabular-nums; }
+.wallet-num.up { color: #7fdc9c; }
+.wallet-num.down { color: #ff9aa8; }
+.wallet-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--cream-dim); }
+
+.outcomes { list-style: none; margin: 18px 0 0; padding: 0; }
+.outcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--green-line);
+}
+.outcome.is-me { background: var(--green-deep); box-shadow: inset 4px 0 0 var(--red); }
+.outcome.is-winner { background: var(--green-deep); box-shadow: inset 4px 0 0 var(--gold); }
+.o-held { display: block; margin-top: 4px; font-size: 13px; font-weight: 600; color: var(--gold); }
+.o-price { text-align: right; min-width: 70px; }
+.o-pct { display: block; font-family: var(--display); font-size: 28px; color: var(--cream); line-height: 1; }
+.o-odds { font-size: 12px; color: var(--cream-dim); }
+.spark polyline { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.spark.up polyline { stroke: #7fdc9c; }
+.spark.down polyline { stroke: #ff9aa8; }
+.o-actions { display: flex; gap: 6px; }
+.trade-btn {
+  min-width: 64px; padding: 10px 12px;
+  font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; font-size: 13px;
+  border: 2px solid var(--cream); background: transparent; color: var(--cream);
+}
+.trade-btn.buy { background: var(--red); border-color: var(--red); }
+.trade-btn.buy:hover { background: var(--red-dark); border-color: var(--red-dark); }
+.trade-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.how, .feed { margin-top: 28px; }
+.how h3, .feed h3 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: 24px; color: var(--gold); margin: 0 0 8px; }
+.how ul { margin: 0; padding-left: 18px; color: var(--cream-dim); }
+.how li { margin: 6px 0; }
+.how strong { color: var(--cream); }
+.trades { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.trades li { padding: 6px 0; border-bottom: 1px solid var(--green-line); }
+.t-time { color: var(--cream-dim); font-variant-numeric: tabular-nums; margin-right: 6px; }
+.t-pts { color: var(--gold); font-weight: 600; }
+
+.dlg-detail { margin: -6px 0 16px; color: var(--cream-dim); }
+
+@media (max-width: 560px) {
+  .outcome { grid-template-columns: minmax(0, 1fr) auto; }
+  .o-spark { grid-column: 1; grid-row: 2; }
+  .o-actions { grid-column: 2; grid-row: 2; justify-content: flex-end; }
+  .wallet-num { font-size: 24px; }
+  .gate-state { font-size: 26px; }
+  .board-switch button { font-size: 17px; padding: 8px 16px 6px; }
+}

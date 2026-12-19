@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍺</text></svg>">
 </head>
 <body>
@@ -27,6 +27,7 @@
   <nav class="tabs" aria-label="Pages">
     <a href="./">The Route</a>
     <a href="bonus.html">Bonus Points Round</a>
+    <a href="market.html">Market</a>
     <a href="leaderboard.html" aria-current="page">Leaderboard</a>
   </nav>
 
@@ -35,20 +36,35 @@
       <h2>Leaderboard</h2>
       <p class="board-status" id="board-status">Loading&hellip;</p>
     </div>
-    <table class="board-table" id="board-table" hidden>
+    <div class="board-switch" role="tablist" aria-label="Which leaderboard">
+      <button type="button" role="tab" id="tab-points" aria-selected="true" aria-controls="board-points">Points</button>
+      <button type="button" role="tab" id="tab-pints" aria-selected="false" aria-controls="board-pints">Pints</button>
+    </div>
+
+    <table class="board-table" id="board-points" role="tabpanel" aria-labelledby="tab-points" hidden>
       <thead>
         <tr>
           <th class="rank-col">#</th>
           <th>Name</th>
-          <th>Pints</th>
-          <th class="num hide-sm">Route</th>
-          <th class="num hide-sm">Bonus</th>
+          <th class="num hide-sm">Crawl</th>
+          <th class="num">Trading</th>
           <th class="num">Total</th>
         </tr>
       </thead>
-      <tbody id="board-body"></tbody>
+      <tbody></tbody>
     </table>
-    <p class="muted board-note">Scores are worked out on the server from ticks and bonus answers. Updates every 20 seconds.</p>
+
+    <table class="board-table" id="board-pints" role="tabpanel" aria-labelledby="tab-pints" hidden>
+      <thead>
+        <tr>
+          <th class="rank-col">#</th>
+          <th>Name</th>
+          <th>Pubs visited</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p class="muted board-note" id="board-note"></p>
   </main>
 
   <footer class="foot">
@@ -59,9 +75,9 @@
     <span class="music-icon" aria-hidden="true">&#9835;</span> <span id="music-label">Play music</span>
   </button>
 
-  <script src="scoring.js?v=4"></script>
-  <script src="common.js?v=4"></script>
-  <script src="music.js?v=4"></script>
-  <script src="leaderboard.js?v=4"></script>
+  <script src="scoring.js?v=5"></script>
+  <script src="common.js?v=5"></script>
+  <script src="music.js?v=5"></script>
+  <script src="leaderboard.js?v=5"></script>
 </body>
 </html>
