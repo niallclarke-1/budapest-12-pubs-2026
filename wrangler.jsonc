@@ -12,7 +12,7 @@
       "binding": "DB",
       "database_name": "pubs-leaderboard",
       // Paste the Database ID from the Cloudflare dashboard (Storage & Databases → D1).
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+      "database_id": "919d850f-e9fd-4b85-a210-a91135216e84"
     }
   ]
 }
